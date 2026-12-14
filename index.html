@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gửi em</title>
+<meta name="claude:search" content="Một trang quà tặng hai màn: màn đầu là ảnh nền mờ với lời chào và một nút bấm, bấm vào thì cánh hoa rơi kín màn hình rồi chuyển sang màn thứ hai là một đoạn video hoạt hình làm nền động. Ở màn hai có nút bật nhạc, bấm vào thì nhạc phát và hiện lời yêu thương. Kiểu thiệp điện tử, trang tỏ tình.">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font:17px/1.5 Quicksand,system-ui,sans-serif;color:#fff;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;background:#2d4a6b}
+.scene{position:fixed;inset:0;overflow:hidden;transition:opacity 1.4s}
+.bg{position:absolute;inset:-4%;background-size:cover;background-position:center}
+#s1{z-index:2}
+#s1 .bg{background-image:url(bg1.jpg);filter:blur(7px) brightness(.85);transform:scale(1.08);animation:zoom 20s ease-in-out infinite alternate}
+#s1::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,170,190,.25),rgba(60,30,60,.35))}
+#s1.off{opacity:0;pointer-events:none}
+#s2{opacity:0;z-index:1}
+#s2 .bg{background-image:url(bg2.jpg);background-position:58% center;filter:blur(14px) brightness(.8)}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media(min-aspect-ratio:1/1){#vid{object-fit:contain}}
+#s2::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(20,40,80,.15),transparent 40%,rgba(20,20,40,.45))}
+#s2.on{opacity:1}
+.box{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;z-index:2}
+.box>div{max-width:520px}
+h1{font:700 clamp(40px,11vw,64px)/1.1 'Dancing Script',cursive;margin:0 0 10px;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+p{margin:0 0 24px;font-weight:700;font-size:clamp(17px,4.6vw,20px);text-shadow:0 1px 10px rgba(0,0,0,.45)}
+button{font:700 18px Quicksand,sans-serif;min-height:54px;padding:14px 34px;border-radius:999px;border:0;background:rgba(255,255,255,.92);color:#b23a62;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:breathe 2.2s ease-in-out infinite}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#love{opacity:0;transform:translateY(16px);transition:opacity 1.6s,transform 1.6s}
+#love.on{opacity:1;transform:none}
+#love p{margin:0 0 8px}
+#love .small{font-weight:500;font-size:16px;opacity:.95}
+#s2 .box{place-items:end center;padding-bottom:12vh}
+#mu.on{animation:none;opacity:.9}
+#rain{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.p{position:absolute;top:-8vh;width:var(--s);height:var(--s);animation:fall var(--d) linear forwards}
+@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1.16)}}
+@keyframes breathe{50%{transform:scale(1.06)}}
+@keyframes fall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--x),118vh) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:opacity .3s!important}}
+</style>
+</head>
+<body>
+<section class="scene" id="s2">
+  <div class="bg"></div>
+  <video id="vid" src="bg2.mp4" poster="bg2.jpg" muted loop playsinline preload="auto"></video>
+  <div class="box"><div>
+    <div id="love">
+      <h1>Anh yêu em nhiều lắm</h1>
+      <p>Quỳnh Như của anh</p>
+      <p class="small">Dù đi tới đâu, anh cũng muốn đi cùng em.</p>
+    </div>
+    <button id="mu">Bật nhạc lên nghe nè</button>
+  </div></div>
+</section>
+
+<section class="scene" id="s1">
+  <div class="bg"></div>
+  <div class="box"><div>
+    <h1>Chào em nha Quỳnh Như</h1>
+    <p>Không biết ngày hôm nay của em thế nào?</p>
+    <button id="go">Anh có cái này cho em</button>
+  </div></div>
+</section>
+<div id="rain"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.random()*(b-a);
+const PINKS=['#ffffff','#ffd1dc','#ffb3c6','#f7a1b8','#fce4ec'];
+const flower=(c,ce)=>`<svg viewBox="-50 -50 100 100">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-24" rx="17" ry="25" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="9" fill="${ce}"/></svg>`;
+const petal=c=>`<svg viewBox="0 0 40 40"><path d="M20 2C30 10 34 24 20 38 6 24 10 10 20 2z" fill="${c}"/></svg>`;
+const rain=$('rain');
+function drop(count,span){
+  for(let i=0;i<count;i++){
+    const d=document.createElement('div');d.className='p';
+    const s=R(14,36),dur=R(2.4,4.4);
+    d.style.cssText=`left:${R(-5,100)}vw;--s:${s}px;--d:${dur}s;--x:${R(-20,20)}vw;--r:${R(-400,400)}deg;animation-delay:${R(0,span)}s`;
+    d.innerHTML=Math.random()<.6?petal(PINKS[i%5]):flower(PINKS[i%5],'#ffd56b');
+    rain.appendChild(d);setTimeout(()=>d.remove(),(dur+span)*1000+200);
+  }
+}
+// cánh hoa rơi nhẹ ở màn 1
+const idle=setInterval(()=>drop(2,1.5),1400);drop(6,2);
+
+// nhạc (tạm thời: giai điệu hộp nhạc phát bằng trình duyệt)
+let ctx,playing=false,loopT;
+const N={C3:130.8,F3:174.6,G3:196,A3:220,G4:392,A4:440,C5:523.3,D5:587.3,E5:659.3,G5:784};
+const MEL=[['E5',1],['C5',1],['G4',1],['A4',1],['C5',1],['E5',1],['D5',2],['C5',1],['A4',3],['G4',1],['A4',1],['C5',1],['D5',1],['E5',1],['G5',1],['E5',2],['D5',1],['C5',3]];
+const BASS=['C3','A3','F3','G3','C3','A3','F3','C3'];
+function tone(f,t,len,vol,type){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len+.05)}
+function play(){const b=.42;let t=ctx.currentTime+.1,tot=0;MEL.forEach(([n,k])=>{tone(N[n],t,1.6,.16,'sine');tone(N[n]*2,t,.5,.03,'triangle');t+=k*b;tot+=k});BASS.forEach((n,i)=>tone(N[n],ctx.currentTime+.1+i*3*b,2.2,.07,'sine'));loopT=setTimeout(()=>{if(playing)play()},tot*b*1000)}
+// ===== NHẠC: đặt file nhạc tên nhac.mp3 cùng thư mục với trang này =====
+const START = 13;                 // bắt đầu phát từ giây thứ 13
+const song = new Audio('nhac.mp3');song.addEventListener('ended',()=>{song.currentTime=START;song.play()});
+let useSong = true;               // nếu không có file nhac.mp3 thì tự dùng nhạc hộp nhạc
+song.addEventListener('error',()=>{useSong=false});
+function music(on){
+  if(useSong){
+    if(on){if(song.currentTime<START)song.currentTime=START;song.play().then(()=>{playing=true}).catch(()=>{useSong=false;playing=false;music(true)});playing=true}
+    else{song.pause();playing=false}
+    return;
+  }
+  musicBox(on);
+}
+function musicBox(on){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(on){ctx.resume();if(!playing){playing=true;play()}}else{playing=false;clearTimeout(loopT);ctx.suspend()}}catch(e){}}
+
+$('go').addEventListener('click',()=>{
+  $('go').disabled=true;clearInterval(idle);
+  drop(innerWidth<600?110:170,1.6);
+  const v=$('vid');try{v.play().catch(()=>{})}catch(e){}
+  setTimeout(()=>{$('s1').classList.add('off');$('s2').classList.add('on')},1500);
+});
+$('mu').addEventListener('click',()=>{
+  const on=!playing;music(on);
+  $('mu').textContent=on?'Tắt nhạc':'Bật nhạc lên nghe nè';$('mu').classList.toggle('on',on);
+  if(on){$('love').classList.add('on');drop(40,3)}
+});
+}
+</script>
+</body>
+</html>
