@@ -126,4 +126,14 @@ $('go').addEventListener('click',()=>{
   try{v.play().catch(()=>{})}catch(e){}
   }
   $('s2').classList.add('show');
-  setTimeout(()=>{$('s1').classList.add('off');$('s2').classLi
+  setTimeout(()=>{$('s1').classList.add('off');$('s2').classList.add('on')},1500);
+});
+$('mu').addEventListener('click',()=>{
+  const on=!playing;music(on);
+  $('mu').textContent=on?'Tắt nhạc':'Bật nhạc lên nghe nè';$('mu').classList.toggle('on',on);
+  if(on){$('love').classList.add('on');drop(40,3)}
+});
+}
+</script>
+</body>
+</html>
