@@ -46,12 +46,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 <body>
 <section class="scene" id="s2">
   <div class="bg"></div>
-  <video id="vid" src="bg2.mp4" poster="bg2.jpg" muted loop playsinline preload="auto"></video>
   <div class="box"><div>
     <div id="love">
       <h1>Anh yêu em nhiều lắm</h1>
-      <p>Quỳnh Như đáng iu cụa tui</p>
-      <p class="small">mãi tươi cười nhé cô gái xinh đẹp.</p>
+      <p>Quỳnh Như của anh</p>
+      <p class="small">Dù đi tới đâu, anh cũng muốn đi cùng em.</p>
     </div>
     <button id="mu">Bật nhạc lên nghe nè</button>
   </div></div>
@@ -112,7 +111,13 @@ function musicBox(on){try{ctx=ctx||new (window.AudioContext||window.webkitAudioC
 $('go').addEventListener('click',()=>{
   $('go').disabled=true;clearInterval(idle);
   drop(innerWidth<600?110:170,1.6);
-  const v=$('vid');try{v.play().catch(()=>{})}catch(e){}
+  // chỉ tạo video sau khi bấm nút, để trình duyệt trong Zalo không cho video đè lên màn 1
+  const v=document.createElement('video');
+  v.id='vid';v.src='bg2.mp4';v.poster='bg2.jpg';
+  v.muted=true;v.loop=true;v.playsInline=true;
+  v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
+  $('s2').insertBefore(v,$('s2').querySelector('.box'));
+  try{v.play().catch(()=>{})}catch(e){}
   setTimeout(()=>{$('s1').classList.add('off');$('s2').classList.add('on')},1500);
 });
 $('mu').addEventListener('click',()=>{
